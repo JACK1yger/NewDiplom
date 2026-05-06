@@ -1,39 +1,61 @@
 <script>
 import Login from './Login.vue'
 import Content from './Content.vue'
+import Landing from './Landing.vue'
+import Pages from './Pages.vue'
 import axios from 'axios'
 
 export default {
-  components: { Login, Content },
+
+  components: {
+    Login,
+    Content,
+    Landing,
+    Pages
+  },
 
   data() {
     return {
       isAuth: false,
-      loading: true
+      loading: true,
+      role: '',
+
+      // UI
+      showLogin: false,
+      showPages: false
     }
   },
 
   async mounted() {
+
     const token = localStorage.getItem('token')
 
+    // НЕ АВТОРИЗОВАН
     if (!token) {
       this.loading = false
       return
     }
 
     try {
-      // проверяем токен через backend
-      await axios.get('http://127.0.0.1:8000/api/me/', {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      })
 
+      // ПРОВЕРКА ТОКЕНА
+      const res = await axios.get(
+        'http://127.0.0.1:8000/api/me/',
+        {
+          headers: {
+            Authorization: `Bearer ${token}`
+          }
+        }
+      )
+
+      this.role = res.data.role
       this.isAuth = true
+
     } catch (e) {
-      // токен битый — удаляем
+
       localStorage.removeItem('token')
       this.isAuth = false
+
     }
 
     this.loading = false
@@ -42,16 +64,180 @@ export default {
 </script>
 
 <template>
-  <div>
-    <div v-if="loading">Загрузка...</div>
 
-    <Login v-else-if="!isAuth" />
+  <div class="app">
 
+    <!-- LOADING -->
+    <div
+      v-if="loading"
+      class="loading"
+    >
+      Загрузка...
+    </div>
+
+    <!-- LANDING -->
+    <Landing
+      v-else-if="!isAuth && !showLogin && !showPages"
+      @open-login="showLogin = true"
+      @open-pages="showPages = true"
+    />
+
+    <!-- LOGIN -->
+    <Login
+      v-else-if="!isAuth && showLogin"
+      @back="showLogin = false"
+    />
+
+    <!-- PAGES -->
+    <Pages
+      v-else-if="!isAuth && showPages"
+      @back="showPages = false"
+      @go-home="showPages = false"
+    />
+
+    <!-- ADMIN -->
     <Content v-else />
+
   </div>
+
 </template>
 
 <style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f7fb;
+  font-family: Inter, Arial, sans-serif;
+  color: #111827;
+}
+
+.app {
+  min-height: 100vh;
+}
+
+/* LOADING */
+
+.loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100vh;
+  font-size: 24px;
+  font-weight: bold;
+}
+
+/* QUILL */
+
+.ql-toolbar {
+  border-radius: 12px 12px 0 0;
+  background: white;
+  border: 1px solid #ddd;
+}
+
+.ql-container {
+  border-radius: 0 0 12px 12px;
+  border: 1px solid #ddd;
+  background: white;
+  min-height: 250px;
+}
+
+.ql-editor {
+  font-size: 16px;
+  line-height: 1.7;
+}
+
+/* TYPOGRAPHY */
+
+.content-view h1 {
+  font-size: 42px;
+  margin-bottom: 20px;
+}
+
+.content-view h2 {
+  font-size: 32px;
+  margin-bottom: 16px;
+}
+
+.content-view h3 {
+  font-size: 24px;
+  margin-bottom: 12px;
+}
+
+.content-view p {
+  margin-bottom: 14px;
+}
+
+.content-view img {
+  max-width: 100%;
+  border-radius: 12px;
+  margin: 20px 0;
+}
+
+.content-view blockquote {
+  border-left: 4px solid #4f46e5;
+  padding-left: 15px;
+  color: #555;
+  margin: 20px 0;
+}
+
+.content-view pre {
+  background: #111827;
+  color: white;
+  padding: 15px;
+  border-radius: 10px;
+  overflow-x: auto;
+}
+
+/* BUTTONS */
+
+button {
+  transition: 0.2s;
+}
+
+button:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+}
+.container {
+  max-width: 900px;
+  margin: auto;
+  font-family: Arial;
+}
+
+.editor-block {
+  margin-bottom: 30px;
+}
+
+.preview {
+  border: 1px solid #ddd;
+  padding: 15px;
+  border-radius: 10px;
+  background: #fafafa;
+}
+
+.content-list {
+  margin-top: 20px;
+}
+
+.card {
+  border: 1px solid #ddd;
+  padding: 20px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  background: white;
+}
+
+.actions {
+  margin-top: 10px;
+}
+
+.content-view img {
+  max-width: 100%;
+  border-radius: 8px;
+}
 .ql-toolbar {
   border-radius: 10px 10px 0 0;
   background: #f5f5f5;
